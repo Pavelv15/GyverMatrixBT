@@ -8,7 +8,6 @@
 // подключаем внешние файлы с картинками
 //#include "bitmap2.h"
 
-
 /*
    Режимы:
     clockRoutine();       // часы на чёрном фоне
@@ -52,34 +51,58 @@
     loadImage(<название массива>);    // основная функция вывода картинки
     imageRoutine1();                  // пример использования
     animation1();                     // пример анимации
-
 */
 
 // ************************* СВОЙ СПИСОК РЕЖИМОВ ************************
-// список можно менять, соблюдая его структуру. Можно удалять и добавлять эффекты, ставить их в
-// любой последовательности или вообще оставить ОДИН. Удалив остальные case и break. Cтруктура оч простая:
-// case <номер>: <эффект>;
-//  break;
-
-// не забудьте указать количество режимов для корректного переключения с последнего на первый
-#define MODES_AMOUNT 5   // количество кастомных режимов (которые переключаются сами или кнопкой)
+// FIX: 21 режим (убраны tetris, flappy, runner, maze), нумерация 0..20
+#define MODES_AMOUNT 21   // количество кастомных режимов
 
 void customModes() {
   switch (thisMode) {
-    case 0: sparklesRoutine();
+
+    case 0: fillString("КРАСНЫЙ", CRGB::Red);
       break;
-    case 1: matrixRoutine();
+    case 1: madnessNoise();
       break;
-    case 2: starfallRoutine();
+    case 2: cloudNoise();
       break;
-    case 3: ballsRoutine();
+    case 3: lavaNoise();
       break;
-    case 4: fireRoutine();
+    case 4: plasmaNoise();
       break;
-    case 5: snakeRoutine();
+    case 5: rainbowNoise();
+      break;
+    case 6: rainbowStripeNoise();
+      break;
+    case 7: zebraNoise();
+      break;
+    case 8: forestNoise();
+      break;
+    case 9: oceanNoise();
+      break;
+    case 10: snowRoutine();
+      break;
+    case 11: sparklesRoutine();
+      break;
+    case 12: matrixRoutine();
+      break;
+    case 13: starfallRoutine();
+      break;
+    case 14: ballRoutine();
+      break;
+    case 15: ballsRoutine();
+      break;
+    case 16: rainbowRoutine();
+      break;
+    case 17: rainbowDiagonalRoutine();
+      break;
+    case 18: fireRoutine();
+      break;
+    case 19: snakeRoutine();
+      break;
+    case 20: arkanoidRoutine();
       break;
   }
-
 }
 
 // функция загрузки картинки в матрицу. должна быть здесь, иначе не работает =)
@@ -87,35 +110,8 @@ void loadImage(uint16_t (*frame)[WIDTH]) {
   for (byte i = 0; i < WIDTH; i++)
     for (byte j = 0; j < HEIGHT; j++)
       drawPixelXY(i, j, gammaCorrection(expandColor((pgm_read_word(&(frame[HEIGHT - j - 1][i]))))));
-  // да, тут происходит лютенький п@здец, а именно:
-  // 1) pgm_read_word - восстанавливаем из PROGMEM (флэш памяти) цвет пикселя в 16 битном формате по его координатам
-  // 2) expandColor - расширяем цвет до 24 бит (спасибо adafruit)
-  // 3) gammaCorrection - проводим коррекцию цвета для более корректного отображения
 }
 timerMinim gifTimer(D_GIF_SPEED);
-
-// ********************** ПРИМЕРЫ ВЫВОДА КАРТИНОК ***********************
-
-// Внимание! Если размер матрицы не совпадает с исходным размером матрицы в скетче
-// (если вы только что  его скачали), то нужно удалить/закомментировать данные функции!
-//
-/*
-  // показать картинку
-  void imageRoutine1() {
-  if (loadingFlag) {
-    loadingFlag = false;
-    loadImage(frame00);
-  }
-  }
-
-  void animation1() {
-  if (gifTimer.isReady()) {
-    frameNum++;
-    if (frameNum >= sizeof(framesArray)) frameNum = 0;
-    loadImage(framesArray[frameNum]);
-  }
-  }
-*/
 
 // ********************* ОСНОВНОЙ ЦИКЛ РЕЖИМОВ *******************
 #if (SMOOTH_CHANGE == 1)
@@ -127,6 +123,7 @@ static void nextMode() {
 #if (SMOOTH_CHANGE == 1)
   fadeMode = 0;
   modeDir = true;
+  fadeTimer.isReady();
 #else
   nextModeHandler();
 #endif
@@ -135,10 +132,13 @@ static void prevMode() {
 #if (SMOOTH_CHANGE == 1)
   fadeMode = 0;
   modeDir = false;
+  fadeTimer.isReady();
 #else
   prevModeHandler();
 #endif
 }
+
+// FIX: порядковый перебор
 void nextModeHandler() {
   thisMode++;
   if (thisMode >= MODES_AMOUNT) thisMode = 0;
@@ -156,13 +156,13 @@ void prevModeHandler() {
   FastLED.show();
 }
 
-int fadeBrightness;
 #if (SMOOTH_CHANGE == 1)
 void modeFader() {
   if (fadeMode == 0) {
     fadeMode = 1;
+    fadeTimer.isReady();
   } else if (fadeMode == 1) {
-    if (changeTimer.isReady()) {
+    if (fadeTimer.isReady()) {
       fadeBrightness -= 40;
       if (fadeBrightness < 0) {
         fadeBrightness = 0;
@@ -172,12 +172,13 @@ void modeFader() {
     }
   } else if (fadeMode == 2) {
     fadeMode = 3;
+    fadeTimer.isReady();
     if (modeDir) nextModeHandler();
     else prevModeHandler();
   } else if (fadeMode == 3) {
-    if (changeTimer.isReady()) {
+    if (fadeTimer.isReady()) {
       fadeBrightness += 40;
-      if (fadeBrightness > globalBrightness) {
+      if (fadeBrightness >= globalBrightness) {
         fadeBrightness = globalBrightness;
         fadeMode = 4;
       }
@@ -257,7 +258,55 @@ void customRoutine() {
   }
 }
 
-void timeSet(boolean type, boolean dir) {    // type: 0-часы, 1-минуты, dir: 0-уменьшить, 1-увеличить
+// FIX: обработка команд от ESP8266 (веб-интерфейс)
+void checkEspCommands() {
+  if (!Serial3.available()) return;
+  String cmd = Serial3.readStringUntil('\n');
+  cmd.trim();
+  if (cmd.length() < 2) return;   // игнорируем мусор вроде "."
+
+  // --- ОТЛАДКА ---
+  Serial.print("ESP cmd: ");
+  Serial.println(cmd);
+
+  if (cmd.startsWith("MODE:")) {
+    int n = cmd.substring(5).toInt();
+    if (n >= 0 && n < MODES_AMOUNT) {
+      thisMode = n;
+      loadingFlag = true;
+      gamemodeFlag = false;
+      fadeMode = 4;
+      fadeBrightness = globalBrightness;
+      FastLED.setBrightness(globalBrightness);
+      FastLED.clear();
+      FastLED.show();
+    }
+  } else if (cmd == "NEXT") {
+    nextMode();
+  } else if (cmd == "PREV") {
+    prevMode();
+  } else if (cmd == "RANDOM") {
+    thisMode = random(0, MODES_AMOUNT);
+    loadingFlag = true;
+    gamemodeFlag = false;
+    fadeMode = 4;
+    fadeBrightness = globalBrightness;
+    FastLED.setBrightness(globalBrightness);
+    FastLED.clear();
+    FastLED.show();
+  } else if (cmd.startsWith("AUTO:")) {
+    AUTOPLAY = (cmd.substring(5).toInt() != 0);
+    autoplayTimer = millis();
+  } else if (cmd.startsWith("SPEED:")) {
+    int d = cmd.substring(6).toInt();
+    effects_speed += d;
+    if (effects_speed < 30) effects_speed = 30;
+    if (effects_speed > 300) effects_speed = 300;
+    effectTimer.setInterval(effects_speed);
+  }
+}
+
+void timeSet(boolean type, boolean dir) {
   if (type) {
     if (dir) hrs++;
     else hrs--;
@@ -294,17 +343,15 @@ void btnsModeChange() {
   if (bt_set.holded()) {
     if (modeCode == 2)
       mazeMode = !mazeMode;
-    if (modeCode == 1) {    // вход в настройку часов
+    if (modeCode == 1) {
       clockSet = !clockSet;
       AUTOPLAY = false;
       secs = 0;
 #if (USE_CLOCK == 1)
-      if (!clockSet) rtc.adjust(DateTime(2014, 1, 21, hrs, mins, 0)); // установка нового времени в RTC
+      if (!clockSet) rtc.adjust(DateTime(2014, 1, 21, hrs, mins, 0));
 #endif
     }
   }
-
-  // timeSet type: 0-часы, 1-минуты, dir: 0-уменьшить, 1-увеличить
 
   if (gameDemo) {
     if (bt_right.clicked()) {

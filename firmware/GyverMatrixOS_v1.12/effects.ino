@@ -5,7 +5,7 @@
 #define WAVES_AMOUNT 2    // количество синусоид
 
 // эффект "шарики"
-#define BALLS_AMOUNT 5    // количество "шариков"
+#define BALLS_AMOUNT 3    // количество "шариков"
 #define CLEAR_PATH 1      // очищать путь
 #define BALL_TRACK 1      // (0 / 1) - вкл/выкл следы шариков
 #define DRAW_WALLS 0      // режим с рисованием препятствий для шаров (не работает на ESP и STM32)
@@ -25,7 +25,7 @@
 #define STAR_DENSE 60     // количество (шанс появления) комет
 
 // эффект "конфетти"
-#define DENSE 7           // плотность конфетти
+#define DENSE 3           // плотность конфетти
 #define BRIGHT_STEP 70    // шаг уменьшения яркости
 
 // эффект "снег"
@@ -127,7 +127,7 @@ void rainbowRoutine() {
   hue += 3;
   for (byte i = 0; i < WIDTH; i++) {
     CHSV thisColor = CHSV((byte)(hue + i * float(255 / WIDTH)), 255, 255);
-    for (byte j = 0; j < HEIGHT; j++)
+    for (byte j = 0; j < HEIGHT; j++)      
       drawPixelXY(i, j, thisColor);   //leds[getPixelNumber(i, j)] = thisColor;
   }
 }
@@ -138,7 +138,7 @@ void rainbowDiagonalRoutine() {
   hue += 3;
   for (byte x = 0; x < WIDTH; x++) {
     for (byte y = 0; y < HEIGHT; y++) {
-      CHSV thisColor = CHSV((byte)(hue + (float)(WIDTH / HEIGHT * x + y) * (float)(255 / maxDim)), 255, 255);
+      CHSV thisColor = CHSV((byte)(hue + (float)(WIDTH / HEIGHT * x + y) * (float)(255 / maxDim)), 255, 255);      
       drawPixelXY(x, y, thisColor); //leds[getPixelNumber(i, j)] = thisColor;
     }
   }
@@ -217,18 +217,16 @@ void generateLine() {
 void shiftUp() {
   for (uint8_t y = HEIGHT - 1; y > 0; y--) {
     for (uint8_t x = 0; x < WIDTH; x++) {
-      int8_t newX = x;
+      uint8_t newX = x;
       if (x > 15) newX = x - 15;
-      if (x > 31) newX = x - 32;
       if (y > 7) continue;
       matrixValue[y][newX] = matrixValue[y - 1][newX];
     }
   }
 
   for (uint8_t x = 0; x < WIDTH; x++) {
-    int8_t newX = x;
-    if (x > 15) newX = x - 16;
-    if (x > 31) newX = x - 32;
+    uint8_t newX = x;
+    if (x > 15) newX = x - 15;
     matrixValue[0][newX] = line[newX];
   }
 }
@@ -243,8 +241,7 @@ void drawFrame(int pcnt) {
   for (unsigned char y = HEIGHT - 1; y > 0; y--) {
     for (unsigned char x = 0; x < WIDTH; x++) {
       uint8_t newX = x;
-      if (x > 15) newX = x - 16;
-      if (x > 31) newX = x - 32;
+      if (x > 15) newX = x - 15;
       if (y < 8) {
         nextv =
           (((100.0 - pcnt) * matrixValue[y][newX]

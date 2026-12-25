@@ -19,15 +19,17 @@
 #define BRIGHTNESS 150        // стандартная маскимальная яркость (0-255)
 #define CURRENT_LIMIT 2000    // лимит по току в миллиамперах, автоматически управляет яркостью (пожалей свой блок питания!) 0 - выключить лимит
 
-#define WIDTH 42              // ширина матрицы
-#define HEIGHT 8              // высота матрицы
+
+
+#define WIDTH 11           // ширина матрицы
+#define HEIGHT 13             // высота матрицы
 #define SEGMENTS 1            // диодов в одном "пикселе" (для создания матрицы из кусков ленты)
 
 #define COLOR_ORDER GRB       // порядок цветов на ленте. Если цвет отображается некорректно - меняйте. Начать можно с RGB
 
 #define MATRIX_TYPE 0         // тип матрицы: 0 - зигзаг, 1 - параллельная
 #define CONNECTION_ANGLE 0    // угол подключения: 0 - левый нижний, 1 - левый верхний, 2 - правый верхний, 3 - правый нижний
-#define STRIP_DIRECTION 0     // направление ленты из угла: 0 - вправо, 1 - вверх, 2 - влево, 3 - вниз
+#define STRIP_DIRECTION 1     // направление ленты из угла: 0 - вправо, 1 - вверх, 2 - влево, 3 - вниз
 // при неправильной настрйоке матрицы вы получите предупреждение "Wrong matrix parameters! Set to default"
 // шпаргалка по настройке матрицы здесь! https://alexgyver.ru/matrix_guide/
 
@@ -44,12 +46,12 @@
 #define DEMO_GAME_SPEED 60    // скорость игр в демо режиме (мс)
 
 boolean AUTOPLAY = 1;         // 0 выкл / 1 вкл автоматическую смену режимов (откл. можно со смартфона)
-int AUTOPLAY_PERIOD = 10;     // время между авто сменой режимов (секунды)
-#define IDLE_TIME 10          // время бездействия кнопок или Bluetooth (в секундах) после которого запускается автосмена режимов и демо в играх
+int AUTOPLAY_PERIOD = 1800;     // время между авто сменой режимов (секунды)
+#define IDLE_TIME 5000          // время бездействия кнопок или Bluetooth (в секундах) после которого запускается автосмена режимов и демо в играх
 
 // о поддерживаемых цветах читай тут https://alexgyver.ru/gyvermatrixos-guide/
-#define GLOBAL_COLOR_1 CRGB::Green    // основной цвет №1 для игр
-#define GLOBAL_COLOR_2 CRGB::Orange   // основной цвет №2 для игр
+#define GLOBAL_COLOR_1 CRGB::Blue    // основной цвет №1 для игр
+#define GLOBAL_COLOR_2 CRGB::Red   // основной цвет №2 для игр
 
 #define SCORE_SIZE 0          // размер символов счёта в игре. 0 - маленький для 8х8 (шрифт 3х5), 1 - большой (шрифт 5х7)
 #define FONT_TYPE 1           // (0 / 1) два вида маленького шрифта в выводе игрового счёта
@@ -59,23 +61,23 @@ int AUTOPLAY_PERIOD = 10;     // время между авто сменой р�
 // Это нужно сделать вручную во вкладке custom, удалив ненужные функции
 
 #define USE_BUTTONS 0         // использовать физические кнопки управления играми (0 нет, 1 да)
-#define BT_MODE 1             // использовать блютус (0 нет, 1 да)
-#define USE_NOISE_EFFECTS 0   // крутые полноэкранные эффекты (0 нет, 1 да) СИЛЬНО ЖРУТ ПАМЯТЬ!!!11
-#define USE_FONTS 0           // использовать буквы (бегущая строка) (0 нет, 1 да)
+#define BT_MODE 0             // использовать блютус (0 нет, 1 да)  // FIX: отключено, у нас веб
+#define USE_NOISE_EFFECTS 1   // крутые полноэкранные эффекты (0 нет, 1 да) СИЛЬНО ЖРУТ ПАМЯТЬ!!!11
+#define USE_FONTS 1           // использовать буквы (бегущая строка) (0 нет, 1 да)
 #define USE_CLOCK 0           // использовать часы (0 нет, 1 да)
 
 // игры
 #define USE_SNAKE 1           // игра змейка (0 нет, 1 да)
-#define USE_TETRIS 0          // игра тетрис (0 нет, 1 да)
+#define USE_TETRIS 0          // игра тетрис (0 нет, 1 да)  // FIX: отключено
 #define USE_MAZE 0            // игра лабиринт (0 нет, 1 да)
 #define USE_RUNNER 0          // игра бегалка-прыгалка (0 нет, 1 да)
 #define USE_FLAPPY 0          // игра flappy bird
-#define USE_ARKAN 0           // игра арканоид
+#define USE_ARKAN 1           // игра арканоид
 
 // ****************** ПИНЫ ПОДКЛЮЧЕНИЯ *******************
 // Arduino (Nano, Mega)
 #if (MCU_TYPE == 0)
-#define LED_PIN 4           // пин ленты
+#define LED_PIN 6           // пин ленты
 #define BUTT_UP 3           // кнопка вверх
 #define BUTT_DOWN 5         // кнопка вниз
 #define BUTT_LEFT 2         // кнопка влево
@@ -135,14 +137,10 @@ int AUTOPLAY_PERIOD = 10;     // время между авто сменой р�
 #include <ESP8266WiFi.h>
 #endif
 
-#include <SoftwareSerial.h>
-#include <FastLED.h>
+#include "FastLED.h"
 CRGB leds[NUM_LEDS];
 String runningText = "";
 
-#define BT_RX 3
-#define BT_TX 2
-SoftwareSerial btSerial(BT_TX, BT_RX); // RX, TX
 static const byte maxDim = max(WIDTH, HEIGHT);
 byte buttons = 4;   // 0 - верх, 1 - право, 2 - низ, 3 - лево, 4 - не нажата
 int globalBrightness = BRIGHTNESS;
@@ -166,6 +164,9 @@ byte modeCode;    // 0 бегущая, 1 часы, 2 игры, 3 нойс мад
 boolean fullTextFlag = false;
 boolean clockSet = false;
 
+// FIX: объявлено тут, чтобы было видно в setup()
+int fadeBrightness;
+
 #if (USE_FONTS == 1)
 #include "fonts.h"
 #endif
@@ -180,6 +181,8 @@ timerMinim scrollTimer(D_TEXT_SPEED);
 timerMinim idleTimer((long)IDLE_TIME * 1000);
 timerMinim changeTimer(70);
 timerMinim halfsecTimer(500);
+// FIX: отдельный таймер для фейдера
+timerMinim fadeTimer(70);
 
 #if (USE_CLOCK == 1 && (MCU_TYPE == 0 || MCU_TYPE == 1))
 #include <Wire.h>
@@ -212,13 +215,30 @@ void setup() {
   // настройки ленты
   FastLED.addLeds<WS2812, LED_PIN, COLOR_ORDER>(leds, NUM_LEDS).setCorrection( TypicalLEDStrip );
   FastLED.setBrightness(BRIGHTNESS);
+  // FIX: инициализируем переменную фейдера
+  fadeBrightness = globalBrightness;
   if (CURRENT_LIMIT > 0) FastLED.setMaxPowerInVoltsAndMilliamps(5, CURRENT_LIMIT);
   FastLED.clear();
   FastLED.show();
   randomSeed(analogRead(0) + analogRead(1));    // пинаем генератор случайных чисел
+
+  // FIX: UART3 для связи с ESP8266 (веб-интерфейс)
+  Serial3.begin(115200);
+  Serial3.setTimeout(50);
+
+  // --- ОТЛАДКА ---
+  Serial.begin(115200);
+  Serial.println("Mega started");
+  Serial.print("LED_PIN = ");
+  Serial.println(LED_PIN);
+  Serial.print("globalBrightness = ");
+  Serial.println(globalBrightness);
+  Serial.print("thisMode = ");
+  Serial.println(thisMode);
 }
 
 void loop() {
+  checkEspCommands();   // FIX: обработка команд из веб-интерфейса
   customRoutine();
   bluetoothRoutine();
 }
