@@ -112,5 +112,6 @@
 - Описание прошивки: https://alexgyver.ru/gyvermatrixos-guide/
 - Гайд по матрице: https://alexgyver.ru/matrix_guide/
 
-Права на оригинальный код принадлежат AlexGyver Technologies.
+Права на оригинальный код принадлежат автору репозитория
+[GyverString](https://github.com/AlexGyver/GyverString).
 Этот репозиторий — форк с изменениями под Mega + ESP8266.
