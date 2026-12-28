@@ -67,8 +67,8 @@ void handleRoot() {
     "<button onclick=\"fetch('/auto?on=0')\">Автоплей OFF</button>"
     "</div>"
     "<div class='row'>"
+    "<button onclick=\"fetch('/speed?d=slow')\">Медленее</button>"
     "<button onclick=\"fetch('/speed?d=fast')\">Быстрее</button>"
-    "<button onclick=\"fetch('/speed?d=slow')\">Медленнее</button>"
     "</div>"
     "<a class='link' href='/info'>📖 Описание режимов</a>"
     "<script>"
@@ -162,7 +162,7 @@ void handleAuto() {
 }
 void handleSpeed() {
   String d = server.arg("d");
-  sendToMega(d == "fast" ? "SPEED:+2" : "SPEED:-2");
+  sendToMega(d == "fast" ? "SPEED:-2" : "SPEED:+2");
   server.send(200, "text/plain", "OK");
 }
 
