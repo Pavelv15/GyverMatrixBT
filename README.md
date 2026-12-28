@@ -1,98 +1,69 @@
-![PROJECT_PHOTO](https://github.com/AlexGyver/gyverString/blob/master/proj_img.jpg)
-# Бегущая строка с голосовым управлением
-* [Описание проекта](#chapter-0)
-* [Папки проекта](#chapter-1)
-* [Схемы подключения](#chapter-2)
-* [Материалы и компоненты](#chapter-3)
-* [Как скачать и прошить](#chapter-4)
-* [FAQ](#chapter-5)
-* [Полезная информация](#chapter-6)
-[![AlexGyver YouTube](http://alexgyver.ru/git_banner.jpg)](https://www.youtube.com/channel/UCgtAOyEQdAyjvm9ATCi_Aig?sub_confirmation=1)
+# GyverMatrixBT — форк с веб-интерфейсом (Mega 2560 + ESP8266)
 
-<a id="chapter-0"></a>
-## Описание проекта
-- Система бегущей строки на матрице MAX7219 или адресных светодиодах
-- Голосовое управление с Android
-- Страница проекта на сайте: https://alexgyver.ru/gyverString/
+Форк проекта [AlexGyver/GyverMatrixBT](https://github.com/AlexGyver/GyverMatrixBT)
+(автор: AlexGyver Technologies, 2018).
 
-<a id="chapter-1"></a>
-## Папки
-**ВНИМАНИЕ! Если это твой первый опыт работы с Arduino, читай [инструкцию](#chapter-4)**
-- **libraries** - библиотеки проекта. Заменить имеющиеся версии
-- **firmware** - прошивки для Arduino
-	- GyverMatrixOS_v1.12 - портированный проект GyverMatrixBT
-	- GyverString - версия бегущей строки с управлением по BT и адресной матрицей
-	- GyverStringOffline - версия бегущей строки с адресной матрицей, без BT
-	- GyverStringDotmatrix - версия бегущей строки с управлением по BT и матрицей MAX7219
-- **schemes** - схемы подключения компонентов
-- **3D print** - файлы для печати
-- **Android** - исходник приложения
+Адаптирован под плату **Arduino Mega 2560 + ESP8266 (Mega+WiFi R3)** с управлением
+режимами через **веб-интерфейс** по локальной сети.
 
-<a id="chapter-2"></a>
-## Схемы
-![SCHEME](https://github.com/AlexGyver/gyverString/blob/master/schemes/scheme0.jpg)
-![SCHEME](https://github.com/AlexGyver/gyverString/blob/master/schemes/scheme1.jpg)
-![SCHEME](https://github.com/AlexGyver/gyverString/blob/master/schemes/scheme2.jpg)
+## Что изменено по сравнению с оригиналом
 
-<a id="chapter-3"></a>
-## Материалы и компоненты
-### Ссылки оставлены на магазины, с которых я закупаюсь уже не один год
-- Arduino NANO https://ali.ski/SQihi  https://ali.ski/kbhKuC
-- Bluetooth HC-06 https://ali.ski/2ZSOok  https://ali.ski/FcMyMf
-- Матрица MAX7219 https://ali.ski/kxwy2t  https://ali.ski/1SFtH
-- Матрица 32x8 https://ali.ski/D8cerQ  https://ali.ski/iLxVM  https://ali.ski/ZTlyDf
-- Лента адресная https://ali.ski/Fm17II  https://ali.ski/rnHw1E  https://ali.ski/E2T6HS
-- БП 5V https://ali.ski/r0VKdK  https://ali.ski/c2-8D
+- Управление режимами через **веб-интерфейс** (ESP8266 + WiFi 2.4 ГГц).
+- Связь Mega ↔ ESP8266 по **Serial3** (пины 14/15), скорость 115200.
+- **Порядковый перебор** режимов (NEXT/PREV), а не случайный.
+- **21 режим** вместо 25: убраны игры flappy, runner, maze, tetris;
+  оставлены змейка и арканоид.
+- Новогоднее оформление веб-интерфейса (снежинки, ёлочный фон).
+- Страница `/info` с описанием всех режимов.
+- Исправлен баг с `fadeBrightness` (первый фейдер стартовал с 0 → «чёрные 30 минут»).
+- Отключены Bluetooth (`BT_MODE 0`) и физические кнопки (`USE_BUTTONS 0`).
 
-## Вам скорее всего пригодится
-* [Всё для пайки (паяльники и примочки)](http://alexgyver.ru/all-for-soldering/)
-* [Недорогие инструменты](http://alexgyver.ru/my_instruments/)
-* [Все существующие модули и сенсоры Arduino](http://alexgyver.ru/arduino_shop/)
-* [Электронные компоненты](http://alexgyver.ru/electronics/)
-* [Аккумуляторы и зарядные модули](http://alexgyver.ru/18650/)
+## Структура репозитория
 
-<a id="chapter-4"></a>
-## Как скачать и прошить
-* [Первые шаги с Arduino](http://alexgyver.ru/arduino-first/) - ультра подробная статья по началу работы с Ардуино, ознакомиться первым делом!
-* Скачать архив с проектом
-> На главной странице проекта (где ты читаешь этот текст) вверху справа зелёная кнопка **Clone or download**, вот её жми, там будет **Download ZIP**
-* **Подключить внешнее питание 5 Вольт**
-* Подключить плату к компьютеру
-* Файл/Настройки, вставить ссылку http://drazzy.com/package_drazzy.com_index.json в текст-бокс для дополнительных ссылок для менеджера плат
-* Открыть Инструменты/Плата/Менеджер плат…, найти ATTinyCore by Spence Konde, установить актуальную версию
-* Открыть Инструменты/Плата/ATtiny25/45/85
-* Инструменты/Программатор/USBASP (или чем вы будете шить)
-* Инструменты/Записать загрузчик
-* Загрузить прошивку (Скетч/Загрузить через программатор)
+- [firmware/GyverMatrixOS_v1.12](https://github.com/Pavelv15/GyverMatrixBT/tree/master/firmware/GyverMatrixOS_v1.12) — основной скетч для **Arduino Mega 2560** + файл режимов.
+- [firmware/GyverMatrixOS_v1.12/web](https://github.com/Pavelv15/GyverMatrixBT/tree/master/firmware/GyverMatrixOS_v1.12/web) — скетч для **ESP8266** (веб-сервер).
 
+## Аппаратная часть
 
-## Настройки в коде
+- Плата: **Arduino Mega 2560 + ESP8266 (Mega+WiFi R3)**
+- Матрица: 11×13, WS2812, пин данных **6**
+- Питание ленты: отдельный блок 5V, общий GND с Mega
+- WiFi: **2.4 ГГц** (ESP8266 не поддерживает 5 ГГц)
 
-	
-<a id="chapter-5"></a>
-## FAQ
-### Основные вопросы
-В: Как скачать с этого грёбаного сайта?  
-О: На главной странице проекта (где ты читаешь этот текст) вверху справа зелёная кнопка **Clone or download**, вот её жми, там будет **Download ZIP**
+## DIP-переключатели
 
-В: Скачался какой то файл .zip, куда его теперь?  
-О: Это архив. Можно открыть стандартными средствами Windows, но думаю у всех на компьютере установлен WinRAR, архив нужно правой кнопкой и извлечь.
+| Режим | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Прошивка ESP8266 | OFF | OFF | OFF | OFF | ON | ON | ON |
+| Прошивка Mega | OFF | OFF | ON | ON | OFF | OFF | OFF |
+| Работа (Mega ↔ ESP) | ON | ON | ON | ON | OFF | OFF | OFF |
 
-В: Я совсем новичок! Что мне делать с Ардуиной, где взять все программы?  
-О: Читай и смотри видос http://alexgyver.ru/arduino-first/
+Скользящий переключатель: **RXD3/TXD3**.
 
-В: Вылетает ошибка загрузки / компиляции!
-О: Читай тут: https://alexgyver.ru/arduino-first/#step-5
+> Все переключения DIP — **только при выключенном питании**.
 
-В: Сколько стоит?  
-О: Ничего не продаю.
+## Порядок прошивки
 
-### Вопросы по этому проекту
+1. DIP → 5,6,7 = ON. Прошить ESP8266 (плата `Generic ESP8266 Module`, MMU `16KB cache + 48KB IRAM`).
+2. DIP → 3,4 = ON. Прошить Mega (`Arduino Mega or Mega 2560`).
+3. DIP → 1,2,3,4 = ON, RXD3/TXD3.
+4. Включить, открыть в браузере `http://<IP_ESP>` (IP виден в Serial Monitor ESP на 115200).
 
-<a id="chapter-6"></a>
-## Полезная информация
-* [Мой сайт](http://alexgyver.ru/)
-* [Основной YouTube канал](https://www.youtube.com/channel/UCgtAOyEQdAyjvm9ATCi_Aig?sub_confirmation=1)
-* [YouTube канал про Arduino](https://www.youtube.com/channel/UC4axiS76D784-ofoTdo5zOA?sub_confirmation=1)
-* [Мои видеоуроки по пайке](https://www.youtube.com/playlist?list=PLOT_HeyBraBuMIwfSYu7kCKXxQGsUKcqR)
-* [Мои видеоуроки по Arduino](http://alexgyver.ru/arduino_lessons/)
+## Режимы (21)
+
+| № | Режим |
+|---|---|
+| 0 | КРАСНЫЙ (бегущая строка) |
+| 1–9 | Шумовые эффекты (madness, cloud, lava, plasma, rainbow, rainbowStripe, zebra, forest, ocean) |
+| 10–18 | Эффекты (snow, sparkles, matrix, starfall, ball, balls, rainbow, rainbowDiagonal, fire) |
+| 19 | Змейка |
+| 20 | Арканоид |
+
+## Оригинал
+
+- Проект: [GyverMatrixBT](https://github.com/AlexGyver/GyverMatrixBT)
+- Описание прошивки: https://alexgyver.ru/gyvermatrixos-guide/
+- Гайд по матрице: https://alexgyver.ru/matrix_guide/
+
+Права на оригинальный код принадлежат AlexGyver Technologies.
+Этот репозиторий — форк с изменениями под Mega + ESP8266.
